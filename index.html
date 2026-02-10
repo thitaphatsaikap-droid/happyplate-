@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>HappyPlate - Order Your Happiness</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>🍴 HappyPlate</h1>
+    <button id="cartBtn" onclick="toggleCart(true)">🛒 ตะกร้า (<span id="cartCount">0</span>)</button>
+</header>
+
+<div class="hero-section">
+    <div class="hero-content">
+        <h2>ค้นหาร้านโปรด.. ส่งตรงถึงหน้าบ้าน! ✨</h2>
+        <p>รวมร้านเด็ด ร้านดัง ที่คุณไว้วางใจ</p>
+    </div>
+</div>
+
+<div class="search-container">
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="พิมพ์ชื่อร้านค้าที่คุณต้องการหา..." oninput="handleSearch()">
+        <span class="search-icon">🔍</span>
+    </div>
+</div>
+
+<div class="category-btns" id="categoryBtns"></div>
+<div class="products" id="products"></div>
+
+<div id="productDetailModal" class="modal-overlay">
+    <div class="checkout-modal">
+        <div id="productDetailContent"></div>
+        <div style="margin-top: 15px;">
+            <label style="font-size: 14px; font-weight: 500;">หมายเหตุถึงร้านค้า:</label>
+            <textarea id="menuNote" rows="2" placeholder="ระบุรายละเอียดเพิ่มเติม..." style="width:100%; margin-top:5px; padding:10px; border-radius:8px; border:1px solid #ddd; font-family: inherit;"></textarea>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button onclick="closeProductDetail()" style="flex:1; padding:12px; border:none; border-radius:12px; background:#eee; cursor:pointer;">ปิด</button>
+            <button id="confirmAddBtn" style="flex:2; padding:12px; border:none; border-radius:12px; background:var(--success); color:#fff; font-weight:bold; cursor:pointer;">เพิ่มลงตะกร้า</button>
+        </div>
+    </div>
+</div>
+
+<div id="checkoutModal" class="modal-overlay">
+    <div class="checkout-modal">
+        <h3>🏠 สรุปรายการสั่งซื้อ</h3>
+        <div class="order-summary" id="orderSummary"></div>
+        <form id="checkoutForm" onsubmit="handleOrderSubmit(event)">
+            <div class="form-group"><label>ชื่อผู้รับ</label><input type="text" required></div>
+            <div class="form-group"><label>เบอร์โทรศัพท์</label><input type="tel" required></div>
+            <div class="form-group"><label>ที่อยู่จัดส่ง</label><textarea rows="2" required></textarea></div>
+            
+            <div class="form-group">
+                <label>ช่องทางการชำระเงิน</label>
+                <div class="payment-options">
+                    <label class="pay-item">
+                        <input type="radio" name="payment" value="qr" checked> 📱 QR พร้อมเพย์
+                    </label>
+                    <label class="pay-item">
+                        <input type="radio" name="payment" value="card"> 💳 บัตรเครดิต
+                    </label>
+                    <label class="pay-item">
+                        <input type="radio" name="payment" value="cash"> 💵 เงินสด
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" style="width:100%; padding:15px; border:none; border-radius:12px; background:var(--success); color:#fff; font-weight:bold; cursor:pointer; margin-top:10px;">ยืนยันการสั่งซื้อ</button>
+            <button type="button" onclick="closeCheckout()" style="width:100%; margin-top:10px; background:none; border:none; color:#888; cursor:pointer;">กลับไปแก้ไข</button>
+        </form>
+    </div>
+</div>
+
+<div id="cart">
+    <header>
+        <strong>ตะกร้าของคุณ</strong>
+        <button onclick="toggleCart(false)" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">✕</button>
+    </header>
+    <div id="cartItems"></div>
+    <div class="cart-footer">
+        <div class="promo-section" style="margin-bottom: 15px; display: flex; gap: 5px;">
+            <input type="text" id="promoInput" placeholder="กรอกโค้ด (เช่น SAVE50)" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit;">
+            <button onclick="applyPromo()" style="padding: 10px 15px; background: var(--secondary); color: white; border: none; border-radius: 8px; cursor: pointer; font-family: inherit;">ใช้</button>
+        </div>
+        <div id="cartTotal" style="display:flex; flex-direction:column; gap:5px; margin-bottom:15px;">
+            <div style="display:flex; justify-content:space-between;">
+                <span>ยอดรวม:</span> <span id="subtotalText">0 บาท</span>
+            </div>
+            <div id="discountRow" style="display:none; justify-content:space-between; color: var(--primary); font-weight: bold;">
+                <span>ส่วนลด:</span> <span id="discountText">-0 บาท</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:1.2em; border-top: 1px solid #eee; padding-top: 10px;">
+                <span>ยอดสุทธิ:</span> <span id="totalText">0 บาท</span>
+            </div>
+        </div>
+        <button onclick="openCheckout()" style="width:100%; padding:15px; border-radius:12px; border:none; background:var(--primary); color:#fff; font-weight:bold; cursor:pointer;">ไปที่หน้าชำระเงิน</button>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
